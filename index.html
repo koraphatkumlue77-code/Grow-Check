@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประเมินภาวะโภชนาการเด็ก</title>
+<meta name="claude:search" content="Grow Check เครื่องมือประเมินภาวะโภชนาการเด็กอายุ 6-12 ปี กรอกเพศ วันเกิด วันที่ประเมิน น้ำหนักและส่วนสูง แล้วคำนวณ BMI และ BMI-for-age Z-score ตามเกณฑ์อ้างอิง WHO 2007 พร้อมกราฟเส้น -3 ถึง +3 SD และคำแนะนำด้านอาหารกับการออกกำลังกายตามระดับผล หน้าเว็บโทนฟ้าสดใสมีภาพการ์ตูนสำหรับเด็ก สลับภาษาไทยและอังกฤษได้ Child nutritional status calculator BMI-for-age.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one centred column of rounded "cloud cards" floating on a bright sky; single light theme by design. */
+:root{
+  --sky:#e8f5ff; --sky-deep:#c9e8ff; --card:#ffffff;
+  --blue:#1b8ce3; --blue-dark:#0d5f9e; --blue-soft:#dcefff;
+  --ink:#153c5c; --muted:#5e819d; --line:#cfe6f7; --sun:#ffd166;
+  --good:#23a06a; --watch:#d99214; --over:#ef7a2b; --obese:#dc4740; --thin:#3f7fe0; --thin2:#7a5af5;
+  --display:"Mitr",system-ui,sans-serif; --body:"IBM Plex Sans Thai",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65}
+h1,h2,h3{font-family:var(--display);font-weight:500;text-wrap:balance;margin:0}
+main{max-width:780px;margin:0 auto;padding:0 16px 56px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 6px 18px rgba(21,92,150,.08)}
+.card h2{font-size:1.25rem;color:var(--blue-dark);display:flex;align-items:center;gap:10px;margin-bottom:10px}
+a{color:var(--blue-dark)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sky{position:relative;background:linear-gradient(180deg,#8fd4ff 0%,#bfe8ff 60%,var(--sky) 100%);padding:14px 16px 0;overflow:hidden}
+.skywrap{max-width:780px;margin:0 auto;position:relative}
+.langbar{display:flex;justify-content:flex-end;gap:6px;position:relative;z-index:3}
+.langbar button{font-family:var(--body);font-weight:600;font-size:.85rem;border:1px solid rgba(13,95,158,.25);background:rgba(255,255,255,.75);color:var(--blue-dark);padding:6px 14px;border-radius:999px;cursor:pointer}
+.langbar button[aria-pressed="true"]{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+.hero{position:relative;z-index:2;display:flex;align-items:flex-end;gap:14px;padding:6px 0 0}
+.hero-text{flex:1;min-width:0;padding-bottom:18px}
+.hero h1{font-size:2.1rem;color:#0b4674;line-height:1.2;letter-spacing:-.01em}
+.hero .tagline{margin:2px 0 0;font-family:var(--display);font-size:1.05rem;color:#0d5f9e}
+.hero p{margin:4px 0 0;color:#17597f;font-size:.88rem}
+.hero-art{width:150px;flex:none}
+.hero-art svg{display:block;width:100%;height:auto}
+@media (max-width:520px){.hero{gap:4px}.hero h1{font-size:1.7rem}.hero .tagline{font-size:.95rem}.hero-art{width:112px}.hero p{font-size:.8rem}}
+</style>
+<header class="sky">
+  <div class="skywrap">
+    <div class="langbar">
+      <button id="btn-th" aria-pressed="true" onclick="setLang('th')">ไทย</button>
+      <button id="btn-en" aria-pressed="false" onclick="setLang('en')">English</button>
+    </div>
+    <div class="hero">
+      <div class="hero-text">
+        <h1 data-i18n="title">Grow Check</h1>
+        <p class="tagline" data-i18n="tagline">เช็คการเติบโต รู้ทันโภชนาการ</p>
+        <p data-i18n="subtitle">คำนวณ BMI-for-age ตามเกณฑ์อ้างอิงขององค์การอนามัยโลก (WHO 2007)</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 150 140">
+          <circle cx="122" cy="20" r="15" fill="#ffd166"/>
+          <g stroke="#ffd166" stroke-width="3" stroke-linecap="round">
+            <path d="M122 0v6M122 34v6M102 20h6M136 20h6M108 6l4 4M132 30l4 4M136 6l-4 4M112 30l-4 4"/>
+          </g>
+          <g fill="#fff" opacity=".9"><ellipse cx="26" cy="26" rx="18" ry="11"/><ellipse cx="40" cy="22" rx="12" ry="9"/></g>
+          <rect x="16" y="52" width="10" height="82" rx="4" fill="#fff" stroke="#9fd2f2" stroke-width="2"/>
+          <g stroke="#9fd2f2" stroke-width="2" stroke-linecap="round"><path d="M18 66h6M18 80h6M18 94h6M18 108h6M18 122h6"/></g>
+          <path d="M55 134h52l-5-34H60z" fill="#4db6f5"/>
+          <rect x="66" y="96" width="34" height="16" rx="7" fill="#2f9fe8"/>
+          <circle cx="83" cy="72" r="23" fill="#ffd9b8"/>
+          <path d="M60 68c2-18 12-26 23-26s21 8 23 26c-6-6-13-9-23-9s-17 3-23 9z" fill="#5a3b28"/>
+          <circle cx="75" cy="73" r="3" fill="#2d2016"/><circle cx="92" cy="73" r="3" fill="#2d2016"/>
+          <path d="M75 82q8 7 16 0" stroke="#2d2016" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="65" cy="79" r="4" fill="#ffb3b3" opacity=".7"/><circle cx="101" cy="79" r="4" fill="#ffb3b3" opacity=".7"/>
+          <path d="M60 104l-18 10" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/>
+          <path d="M106 104l18 10" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<style>
+.note{background:#fff8e4;border:1px solid #f2dca2;border-radius:20px;padding:18px 20px}
+.note h2{color:#8a6412;font-size:1.1rem}
+.note ul{margin:8px 0 0;padding-left:20px}
+.note li{margin:4px 0}
+.note li::marker{color:#d9a52a}
+</style>
+<section class="note">
+  <h2><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166"/><path d="M12 7v7M12 17.2v.2" stroke="#8a6412" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i18n="noteTitle">ก่อนเริ่มประเมิน</span></h2>
+  <ul>
+    <li data-i18n="note1">เครื่องมือนี้ใช้ <b>คัดกรองเบื้องต้น</b> สำหรับเด็กอายุ 6 ปี ถึง 12 ปี 11 เดือน</li>
+    <li data-i18n="note2">ผลที่ได้ <b>ไม่ใช่การวินิจฉัยโรค</b> และไม่ใช้แทนการตรวจโดยบุคลากรทางการแพทย์</li>
+    <li data-i18n="note3">ควรใช้น้ำหนักและส่วนสูงที่วัดจริง ชั่งตอนสวมเสื้อผ้าบาง ไม่สวมรองเท้า</li>
+    <li data-i18n="note4">ไม่ควรสรุปภาวะสุขภาพจากการวัดเพียงครั้งเดียว ควรติดตามต่อเนื่อง</li>
+  </ul>
+</section>
+
+<style>
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-weight:600;font-size:.92rem;color:var(--blue-dark)}
+.field .unit{font-weight:400;color:var(--muted)}
+input[type="date"],input[type="number"]{font-family:var(--body);font-size:1.05rem;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#f8fcff;color:var(--ink);width:100%}
+input:focus{border-color:var(--blue);background:#fff;outline:none}
+.sexpick{display:flex;gap:10px}
+.sexpick label{flex:1;position:relative}
+.sexpick input{position:absolute;opacity:0;width:0;height:0}
+.sexpick span{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border:2px solid var(--line);border-radius:14px;background:#f8fcff;cursor:pointer;font-weight:600;font-size:.98rem}
+.sexpick input:checked+span{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-dark)}
+.sexpick input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:.84rem;color:var(--muted)}
+.go{margin-top:18px;width:100%;font-family:var(--display);font-size:1.15rem;font-weight:500;color:#fff;background:linear-gradient(180deg,#36a3f0,#1277c9);border:none;border-radius:18px;padding:16px;cursor:pointer;box-shadow:0 5px 0 #0c5894;transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #0c5894}
+.errbox{display:none;margin-top:14px;background:#fdeceb;border:1px solid #f3b7b4;border-radius:16px;padding:14px 16px;color:#a32b26}
+.errbox.show{display:block}
+.errbox ul{margin:6px 0 0;padding-left:20px}
+@media (max-width:520px){.form-grid{grid-template-columns:1fr}}
+</style>
+<section class="card">
+  <h2><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="4" fill="#dcefff" stroke="#1b8ce3" stroke-width="1.6"/><path d="M7 8h10M7 12h10M7 16h6" stroke="#1b8ce3" stroke-width="1.8" stroke-linecap="round"/></svg><span data-i18n="formTitle">กรอกข้อมูลเด็ก</span></h2>
+  <form id="form" novalidate>
+    <div class="form-grid">
+      <div class="field full">
+        <label data-i18n="fSex">เพศ (ตามกลุ่มอ้างอิง WHO)</label>
+        <div class="sexpick">
+          <label><input type="radio" name="sex" value="boy" checked>
+            <span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="#4db6f5"/><path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="#4db6f5"/></svg><span data-i18n="boy">ชาย</span></span></label>
+          <label><input type="radio" name="sex" value="girl">
+            <span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="#f58fc2"/><path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="#f58fc2"/></svg><span data-i18n="girl">หญิง</span></span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="dob" data-i18n="fDob">วันเดือนปีเกิด</label>
+        <input type="date" id="dob" required>
+      </div>
+      <div class="field">
+        <label for="visit" data-i18n="fVisit">วันที่ประเมิน</label>
+        <input type="date" id="visit" required>
+      </div>
+      <div class="field">
+        <label for="weight">
+          <span data-i18n="fWeight">น้ำหนัก</span> <span class="unit" data-i18n="uKg">(กิโลกรัม)</span>
+        </label>
+        <input type="number" id="weight" step="0.1" min="5" max="200" inputmode="decimal" placeholder="28.5">
+      </div>
+      <div class="field">
+        <label for="height">
+          <span data-i18n="fHeight">ส่วนสูง</span> <span class="unit" data-i18n="uCm">(เซนติเมตร)</span>
+        </label>
+        <input type="number" id="height" step="0.1" min="70" max="220" inputmode="decimal" placeholder="132.0">
+      </div>
+      <p class="hint field full" data-i18n="hint">วัดส่วนสูงโดยไม่สวมรองเท้า และชั่งน้ำหนักขณะสวมเสื้อผ้าบาง</p>
+    </div>
+    <button class="go" type="submit" data-i18n="submit">ประเมินผล</button>
+    <div class="errbox" id="errbox" role="alert"><b data-i18n="errHead">ยังประเมินไม่ได้</b><ul id="errlist"></ul></div>
+  </form>
+</section>
+
+<style>
+#result{display:none}
+#result.show{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}
+.verdict{display:flex;align-items:center;gap:16px;padding:18px;border-radius:20px;background:var(--blue-soft);border:2px solid var(--blue)}
+.verdict svg{flex:none;width:72px;height:72px}
+.verdict .vt{min-width:0}
+.verdict .vlabel{font-family:var(--display);font-size:1.5rem;line-height:1.25;color:var(--blue-dark)}
+.verdict .vsub{font-size:.92rem;color:var(--muted);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.stat{background:#f4fbff;border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
+.stat .k{font-size:.78rem;color:var(--muted);display:block}
+.stat .v{font-family:var(--display);font-size:1.3rem;color:var(--blue-dark);font-variant-numeric:tabular-nums;display:block;margin-top:2px}
+.stat .v small{font-size:.7rem;font-weight:400;color:var(--muted)}
+.scale{margin-top:18px}
+.scale-bar{display:flex;height:16px;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.scale-bar i{flex:1}
+.scale-marks{position:relative;height:30px;margin-top:4px}
+.scale-marks .me{position:absolute;transform:translateX(-50%);font-size:.78rem;font-weight:600;color:var(--blue-dark);white-space:nowrap;background:#fff;border:1px solid var(--blue);border-radius:999px;padding:1px 8px}
+.scale-ticks{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.result-actions button{flex:1;min-width:180px;border:1px solid var(--line);border-radius:13px;padding:11px 14px;background:#f4fbff;color:var(--blue-dark);font:600 .92rem var(--body);cursor:pointer}
+.result-actions button:first-child{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+.result-actions button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.verdict svg{width:58px;height:58px}.verdict .vlabel{font-size:1.25rem}.result-actions{flex-direction:column}.result-actions button{width:100%}}
+@media print{
+  body{background:#fff!important;color:#111!important}
+  .sky,.note,main>section.card:not(#result):not(#chartCard):not(#adviceCard),#form,.zoombtns,.result-actions{display:none!important}
+  main{max-width:none;padding:0;gap:10px}
+  #result,#chartCard,#adviceCard{display:block!important;box-shadow:none;border:1px solid #bbb;break-inside:avoid}
+  #chartCard,#adviceCard{break-inside:auto}
+  .card{box-shadow:none!important}
+}
+</style>
+<section class="card" id="result" aria-live="polite">
+  <h2><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 5-7 4 5" stroke="#1b8ce3" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="resTitle">สรุปผลประเมิน</span></h2>
+  <div class="verdict" id="verdict">
+    <svg id="face" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <div class="vt"><div class="vlabel" id="vlabel"></div><div class="vsub" id="vsub"></div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="k" data-i18n="sAge">อายุ</span><span class="v" id="sAge">–</span></div>
+    <div class="stat"><span class="k">BMI <small>kg/m²</small></span><span class="v" id="sBmi">–</span></div>
+    <div class="stat"><span class="k" data-i18n="sZ">Z-score</span><span class="v" id="sZ">–</span></div>
+    <div class="stat"><span class="k" data-i18n="sPct">เปอร์เซ็นไทล์</span><span class="v" id="sPct">–</span></div>
+  </div>
+  <div class="result-actions">
+    <button type="button" id="printResult" data-i18n="printResult">พิมพ์ / บันทึกเป็น PDF</button>
+    <button type="button" id="newAssessment" data-i18n="newAssessment">ประเมินเด็กคนใหม่</button>
+  </div>
+  <div class="scale">
+    <div class="scale-bar">
+      <i style="background:var(--thin2)"></i><i style="background:var(--thin)"></i><i style="background:var(--good)"></i><i style="background:var(--good)"></i><i style="background:var(--good)"></i><i style="background:var(--watch)"></i><i style="background:var(--over)"></i><i style="background:var(--obese)"></i>
+    </div>
+    <div class="scale-marks"><span class="me" id="scaleMe">Z</span></div>
+    <div class="scale-ticks"><span>-4</span><span>-3</span><span>-2</span><span>-1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span><span>+4</span></div>
+  </div>
+</section>
+
+<style>
+#chartCard{display:none}
+#chartCard.show{display:block}
+.zoombtns{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.zoombtns button{font-family:var(--body);font-weight:600;font-size:.85rem;border:1px solid var(--line);background:#f4fbff;color:var(--blue-dark);padding:7px 14px;border-radius:999px;cursor:pointer}
+.zoombtns button[aria-pressed="true"]{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+.chartwrap{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fbfdff}
+.chartwrap svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px;font-size:.84rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:20px;height:0;border-top-width:3px;border-top-style:solid;display:inline-block}
+.caution{margin-top:12px;font-size:.86rem;color:var(--muted);background:#f4fbff;border-radius:14px;padding:10px 14px}
+</style>
+<section class="card" id="chartCard">
+  <h2><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16" stroke="#1b8ce3" stroke-width="2.2" stroke-linecap="round"/><path d="M6 15c4 0 5-7 12-9" stroke="#ef7a2b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span data-i18n="chartTitle">กราฟ BMI-for-age</span></h2>
+  <div class="zoombtns">
+    <button id="zoomA" aria-pressed="true" onclick="setZoom('near')" data-i18n="zoomNear">ช่วง 5–13 ปี</button>
+    <button id="zoomB" aria-pressed="false" onclick="setZoom('full')" data-i18n="zoomFull">ช่วงเต็ม 5–19 ปี</button>
+  </div>
+  <div class="chartwrap"><svg id="chart" viewBox="0 0 700 470" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg></div>
+  <div class="legend">
+    <span><i style="border-color:#111"></i>±3 SD</span>
+    <span><i style="border-color:#d2322c"></i>±2 SD</span>
+    <span><i style="border-color:#ef8b2b"></i>±1 SD</span>
+    <span><i style="border-color:#1f9d55"></i><span data-i18n="median">เส้นกลาง (Median)</span></span>
+    <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#1b8ce3" stroke="#fff" stroke-width="2"/></svg><span data-i18n="childDot">ผลของเด็ก</span></span>
+  </div>
+  <p class="caution" data-i18n="chartCaution">กราฟนี้ช่วยดูตำแหน่งและแนวโน้มการเจริญเติบโต ไม่ใช้แทนการวินิจฉัยทางการแพทย์</p>
+</section>
+
+<style>
+#adviceCard{display:none}
+#adviceCard.show{display:block}
+.alert{display:flex;gap:10px;align-items:flex-start;background:#fdeceb;border:1px solid #f3b7b4;color:#a32b26;border-radius:16px;padding:12px 14px;margin-bottom:16px;font-weight:600;font-size:.94rem}
+.adv-group{margin-top:18px}
+.adv-group h3{font-size:1.02rem;color:var(--blue-dark);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.adv-group ol,.adv-group ul{margin:0;padding-left:22px}
+.adv-group li{margin:5px 0}
+.adv-group ol li::marker{color:var(--blue);font-weight:600}
+.adv-group ul li::marker{color:var(--good)}
+</style>
+<section class="card" id="adviceCard">
+  <h2><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 3.5C20 16 12 21 12 21z" fill="#ff9aa2"/></svg><span data-i18n="advTitle">คำแนะนำและข้อควรทราบ</span></h2>
+  <div id="advAlert" class="alert" style="display:none"></div>
+  <div class="adv-group"><h3><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="#ef6c5a"/><path d="M12 5c0-2 1.5-3 3-3 0 2-1.3 3-3 3z" fill="#4caf50"/></svg><span data-i18n="advFood">คำแนะนำด้านการรับประทานอาหาร</span></h3><ol id="advFood"></ol></div>
+  <div class="adv-group"><h3><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#4db6f5"/><path d="M4 9h16M4 15h16M12 3c-3 4-3 14 0 18M12 3c3 4 3 14 0 18" stroke="#fff" stroke-width="1.5" fill="none"/></svg><span data-i18n="advMove">คำแนะนำด้านการออกกำลังกาย</span></h3><ol id="advMove"></ol></div>
+  <div class="adv-group"><h3><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 3.5C20 16 12 21 12 21z" fill="#23a06a"/></svg><span data-i18n="advMore">คำแนะนำเพิ่มเติม</span></h3><ul id="advMore"></ul></div>
+  <p class="caution" data-i18n="advCaution">หากผลอยู่นอกเกณฑ์ น้ำหนักเปลี่ยนแปลงเร็ว หรือมีข้อกังวล ควรปรึกษาแพทย์ พยาบาล หรือนักโภชนาการ</p>
+</section>
+
+<style>
+.refs{font-size:.9rem;color:var(--muted)}
+.refs h2{font-size:1.05rem}
+.refs ol{padding-left:20px;margin:8px 0}
+.refs li{margin:8px 0}
+.refs .disc{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:.85rem}
+</style>
+<section class="card refs">
+  <h2><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9l5 5v11a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" fill="#dcefff" stroke="#1b8ce3" stroke-width="1.6"/><path d="M14 4v5h5" fill="none" stroke="#1b8ce3" stroke-width="1.6"/></svg><span data-i18n="refTitle">แหล่งอ้างอิง</span></h2>
+  <ol>
+    <li>World Health Organization. (n.d.). <i>BMI-for-age (5–19 years).</i> เว็บไซต์องค์การอนามัยโลก (WHO).</li>
+    <li data-i18n="ref2">พัฒนาต่อยอดจากโปรแกรม Nutritional Status Calculator for Thai Children and Adolescents (NutStatCal) Version 2.0</li>
+  </ol>
+  <p class="disc" data-i18n="disclaimer">เว็บไซต์นี้จัดทำขึ้นเพื่อการคัดกรองและให้ความรู้เบื้องต้น ยังไม่ได้รับการรับรองจากองค์การอนามัยโลก (WHO) และไม่ใช้แทนการวินิจฉัยหรือการรักษาโดยบุคลากรทางการแพทย์</p>
+  <p class="disc" data-i18n="contact">ข้อเสนอแนะหรือพบข้อผิดพลาด สามารถแจ้งผู้พัฒนาเพื่อปรับปรุงเวอร์ชันถัดไปได้</p>
+</section>
+
+</main>
+
+<script>
+/* ---------- WHO 2007 BMI-for-age LMS, months 61-228 ---------- */
+const LMS_START = 61;
+const LMS = {boy: [[-0.7387,15.2641,0.08390],[-0.7621,15.2616,0.08414],[-0.7856,15.2604,0.08439],[-0.8089,15.2605,0.08464],[-0.8322,15.2619,0.08490],[-0.8554,15.2645,0.08516],[-0.8785,15.2684,0.08543],[-0.9015,15.2737,0.08570],[-0.9243,15.2801,0.08597],[-0.9471,15.2877,0.08625],[-0.9697,15.2965,0.08653],[-0.9921,15.3062,0.08682],[-1.0144,15.3169,0.08711],[-1.0365,15.3285,0.08741],[-1.0584,15.3408,0.08771],[-1.0801,15.3540,0.08802],[-1.1017,15.3679,0.08833],[-1.1230,15.3825,0.08865],[-1.1441,15.3978,0.08898],[-1.1649,15.4137,0.08931],[-1.1856,15.4302,0.08964],[-1.2060,15.4473,0.08998],[-1.2261,15.4650,0.09033],[-1.2460,15.4832,0.09068],[-1.2656,15.5019,0.09103],[-1.2849,15.5210,0.09139],[-1.3040,15.5407,0.09176],[-1.3228,15.5608,0.09213],[-1.3414,15.5814,0.09251],[-1.3596,15.6023,0.09289],[-1.3776,15.6237,0.09327],[-1.3953,15.6455,0.09366],[-1.4126,15.6677,0.09406],[-1.4297,15.6903,0.09445],[-1.4464,15.7133,0.09486],[-1.4629,15.7368,0.09526],[-1.4790,15.7606,0.09567],[-1.4947,15.7848,0.09609],[-1.5101,15.8094,0.09651],[-1.5252,15.8344,0.09693],[-1.5399,15.8597,0.09735],[-1.5542,15.8855,0.09778],[-1.5681,15.9116,0.09821],[-1.5817,15.9381,0.09864],[-1.5948,15.9651,0.09907],[-1.6076,15.9925,0.09951],[-1.6199,16.0205,0.09994],[-1.6318,16.0490,0.10038],[-1.6433,16.0781,0.10082],[-1.6544,16.1078,0.10126],[-1.6651,16.1381,0.10170],[-1.6753,16.1692,0.10214],[-1.6851,16.2009,0.10259],[-1.6944,16.2333,0.10303],[-1.7032,16.2665,0.10347],[-1.7116,16.3004,0.10391],[-1.7196,16.3351,0.10435],[-1.7271,16.3704,0.10478],[-1.7341,16.4065,0.10522],[-1.7407,16.4433,0.10566],[-1.7468,16.4807,0.10609],[-1.7525,16.5189,0.10652],[-1.7578,16.5578,0.10695],[-1.7626,16.5974,0.10738],[-1.7670,16.6376,0.10780],[-1.7710,16.6786,0.10823],[-1.7745,16.7203,0.10865],[-1.7777,16.7628,0.10906],[-1.7804,16.8059,0.10948],[-1.7828,16.8497,0.10989],[-1.7847,16.8941,0.11030],[-1.7862,16.9392,0.11070],[-1.7873,16.9850,0.11110],[-1.7881,17.0314,0.11150],[-1.7884,17.0784,0.11189],[-1.7884,17.1262,0.11228],[-1.7880,17.1746,0.11266],[-1.7873,17.2236,0.11304],[-1.7861,17.2734,0.11342],[-1.7846,17.3240,0.11379],[-1.7828,17.3752,0.11415],[-1.7806,17.4272,0.11451],[-1.7780,17.4799,0.11487],[-1.7751,17.5334,0.11522],[-1.7719,17.5877,0.11556],[-1.7684,17.6427,0.11590],[-1.7645,17.6985,0.11623],[-1.7604,17.7551,0.11656],[-1.7559,17.8124,0.11688],[-1.7511,17.8704,0.11720],[-1.7461,17.9292,0.11751],[-1.7408,17.9887,0.11781],[-1.7352,18.0488,0.11811],[-1.7293,18.1096,0.11841],[-1.7232,18.1710,0.11869],[-1.7168,18.2330,0.11898],[-1.7102,18.2955,0.11925],[-1.7033,18.3586,0.11952],[-1.6962,18.4221,0.11979],[-1.6888,18.4860,0.12005],[-1.6811,18.5502,0.12030],[-1.6732,18.6148,0.12055],[-1.6651,18.6795,0.12079],[-1.6568,18.7445,0.12102],[-1.6482,18.8095,0.12125],[-1.6394,18.8746,0.12148],[-1.6304,18.9398,0.12170],[-1.6211,19.0050,0.12191],[-1.6116,19.0701,0.12212],[-1.6020,19.1351,0.12233],[-1.5921,19.2000,0.12253],[-1.5821,19.2648,0.12272],[-1.5719,19.3294,0.12291],[-1.5615,19.3937,0.12310],[-1.5510,19.4578,0.12328],[-1.5403,19.5217,0.12346],[-1.5294,19.5853,0.12363],[-1.5185,19.6486,0.12380],[-1.5074,19.7117,0.12396],[-1.4961,19.7744,0.12412],[-1.4848,19.8367,0.12428],[-1.4733,19.8987,0.12443],[-1.4617,19.9603,0.12458],[-1.4500,20.0215,0.12473],[-1.4382,20.0823,0.12487],[-1.4263,20.1427,0.12501],[-1.4143,20.2026,0.12514],[-1.4022,20.2621,0.12528],[-1.3900,20.3211,0.12541],[-1.3777,20.3796,0.12554],[-1.3653,20.4376,0.12567],[-1.3529,20.4951,0.12579],[-1.3403,20.5521,0.12591],[-1.3277,20.6085,0.12603],[-1.3149,20.6644,0.12615],[-1.3021,20.7197,0.12627],[-1.2892,20.7745,0.12638],[-1.2762,20.8287,0.12650],[-1.2631,20.8824,0.12661],[-1.2499,20.9355,0.12672],[-1.2366,20.9881,0.12683],[-1.2233,21.0400,0.12694],[-1.2098,21.0914,0.12704],[-1.1962,21.1423,0.12715],[-1.1826,21.1925,0.12726],[-1.1688,21.2423,0.12736],[-1.1550,21.2914,0.12746],[-1.1410,21.3400,0.12756],[-1.1270,21.3880,0.12767],[-1.1129,21.4354,0.12777],[-1.0986,21.4822,0.12787],[-1.0843,21.5285,0.12797],[-1.0699,21.5742,0.12807],[-1.0553,21.6193,0.12816],[-1.0407,21.6638,0.12826],[-1.0260,21.7077,0.12836],[-1.0112,21.7510,0.12845],[-0.9962,21.7937,0.12855],[-0.9812,21.8358,0.12864],[-0.9661,21.8773,0.12874],[-0.9509,21.9182,0.12883],[-0.9356,21.9585,0.12893],[-0.9202,21.9982,0.12902],[-0.9048,22.0374,0.12911],[-0.8892,22.0760,0.12920],[-0.8735,22.1140,0.12930],[-0.8578,22.1514,0.12939],[-0.8419,22.1883,0.12948]], girl: [[-0.8886,15.2441,0.09692],[-0.9068,15.2434,0.09738],[-0.9248,15.2433,0.09783],[-0.9427,15.2438,0.09829],[-0.9605,15.2448,0.09875],[-0.9780,15.2464,0.09920],[-0.9954,15.2487,0.09966],[-1.0126,15.2516,0.10012],[-1.0296,15.2551,0.10058],[-1.0464,15.2592,0.10104],[-1.0630,15.2641,0.10149],[-1.0794,15.2697,0.10195],[-1.0956,15.2760,0.10241],[-1.1115,15.2831,0.10287],[-1.1272,15.2911,0.10333],[-1.1427,15.2998,0.10379],[-1.1579,15.3095,0.10425],[-1.1728,15.3200,0.10471],[-1.1875,15.3314,0.10517],[-1.2019,15.3439,0.10562],[-1.2160,15.3572,0.10608],[-1.2298,15.3717,0.10654],[-1.2433,15.3871,0.10700],[-1.2565,15.4036,0.10746],[-1.2693,15.4211,0.10792],[-1.2819,15.4397,0.10837],[-1.2941,15.4593,0.10883],[-1.3060,15.4798,0.10929],[-1.3175,15.5014,0.10974],[-1.3287,15.5240,0.11020],[-1.3395,15.5476,0.11065],[-1.3499,15.5723,0.11110],[-1.3600,15.5979,0.11156],[-1.3697,15.6246,0.11201],[-1.3790,15.6523,0.11246],[-1.3880,15.6810,0.11291],[-1.3966,15.7107,0.11335],[-1.4047,15.7415,0.11380],[-1.4125,15.7732,0.11424],[-1.4199,15.8058,0.11469],[-1.4270,15.8394,0.11513],[-1.4336,15.8738,0.11557],[-1.4398,15.9090,0.11601],[-1.4456,15.9451,0.11644],[-1.4511,15.9818,0.11688],[-1.4561,16.0194,0.11731],[-1.4607,16.0575,0.11774],[-1.4650,16.0964,0.11816],[-1.4688,16.1358,0.11859],[-1.4723,16.1759,0.11901],[-1.4753,16.2166,0.11943],[-1.4780,16.2580,0.11985],[-1.4803,16.2999,0.12026],[-1.4823,16.3425,0.12067],[-1.4838,16.3858,0.12108],[-1.4850,16.4298,0.12148],[-1.4859,16.4746,0.12188],[-1.4864,16.5200,0.12228],[-1.4866,16.5663,0.12268],[-1.4864,16.6133,0.12307],[-1.4859,16.6612,0.12346],[-1.4851,16.7100,0.12384],[-1.4839,16.7595,0.12422],[-1.4825,16.8100,0.12460],[-1.4807,16.8614,0.12497],[-1.4787,16.9136,0.12534],[-1.4763,16.9667,0.12571],[-1.4737,17.0208,0.12607],[-1.4708,17.0757,0.12643],[-1.4677,17.1316,0.12678],[-1.4642,17.1883,0.12713],[-1.4606,17.2459,0.12748],[-1.4567,17.3044,0.12782],[-1.4526,17.3637,0.12816],[-1.4482,17.4238,0.12849],[-1.4436,17.4847,0.12882],[-1.4389,17.5464,0.12914],[-1.4339,17.6088,0.12946],[-1.4288,17.6719,0.12978],[-1.4235,17.7357,0.13009],[-1.4180,17.8001,0.13040],[-1.4123,17.8651,0.13070],[-1.4065,17.9306,0.13099],[-1.4006,17.9966,0.13129],[-1.3945,18.0630,0.13158],[-1.3883,18.1297,0.13186],[-1.3819,18.1967,0.13214],[-1.3755,18.2639,0.13241],[-1.3689,18.3312,0.13268],[-1.3621,18.3986,0.13295],[-1.3553,18.4660,0.13321],[-1.3483,18.5333,0.13347],[-1.3413,18.6006,0.13372],[-1.3341,18.6677,0.13397],[-1.3269,18.7346,0.13421],[-1.3195,18.8012,0.13445],[-1.3121,18.8675,0.13469],[-1.3046,18.9335,0.13492],[-1.2970,18.9991,0.13514],[-1.2894,19.0642,0.13537],[-1.2816,19.1289,0.13559],[-1.2739,19.1931,0.13580],[-1.2661,19.2567,0.13601],[-1.2583,19.3197,0.13622],[-1.2504,19.3820,0.13642],[-1.2425,19.4437,0.13662],[-1.2345,19.5045,0.13681],[-1.2266,19.5647,0.13700],[-1.2186,19.6240,0.13719],[-1.2107,19.6824,0.13738],[-1.2027,19.7400,0.13756],[-1.1947,19.7966,0.13774],[-1.1867,19.8523,0.13791],[-1.1788,19.9070,0.13808],[-1.1708,19.9607,0.13825],[-1.1629,20.0133,0.13841],[-1.1549,20.0648,0.13858],[-1.1470,20.1152,0.13873],[-1.1390,20.1644,0.13889],[-1.1311,20.2125,0.13904],[-1.1232,20.2595,0.13920],[-1.1153,20.3053,0.13934],[-1.1074,20.3499,0.13949],[-1.0996,20.3934,0.13963],[-1.0917,20.4357,0.13977],[-1.0838,20.4769,0.13991],[-1.0760,20.5170,0.14005],[-1.0681,20.5560,0.14018],[-1.0603,20.5938,0.14031],[-1.0525,20.6306,0.14044],[-1.0447,20.6663,0.14057],[-1.0368,20.7008,0.14070],[-1.0290,20.7344,0.14082],[-1.0212,20.7668,0.14094],[-1.0134,20.7982,0.14106],[-1.0055,20.8286,0.14118],[-0.9977,20.8580,0.14130],[-0.9898,20.8863,0.14142],[-0.9819,20.9137,0.14153],[-0.9740,20.9401,0.14164],[-0.9661,20.9656,0.14176],[-0.9582,20.9901,0.14187],[-0.9503,21.0138,0.14198],[-0.9423,21.0367,0.14208],[-0.9344,21.0587,0.14219],[-0.9264,21.0801,0.14230],[-0.9184,21.1007,0.14240],[-0.9104,21.1206,0.14250],[-0.9024,21.1399,0.14261],[-0.8944,21.1586,0.14271],[-0.8863,21.1768,0.14281],[-0.8783,21.1944,0.14291],[-0.8703,21.2116,0.14301],[-0.8623,21.2282,0.14311],[-0.8542,21.2444,0.14320],[-0.8462,21.2603,0.14330],[-0.8382,21.2757,0.14340],[-0.8301,21.2908,0.14349],[-0.8221,21.3055,0.14359],[-0.8140,21.3200,0.14368],[-0.8060,21.3341,0.14377],[-0.7980,21.3480,0.14386],[-0.7899,21.3617,0.14396],[-0.7819,21.3752,0.14405],[-0.7738,21.3884,0.14414],[-0.7658,21.4014,0.14423],[-0.7577,21.4143,0.14432],[-0.7496,21.4269,0.14441]]};
+
+/* ---------- text ---------- */
+const T = {
+ th:{title:"Grow Check",tagline:"เช็คการเติบโต รู้ทันโภชนาการ",subtitle:"คำนวณ BMI-for-age ตามเกณฑ์อ้างอิงขององค์การอนามัยโลก (WHO 2007)",
+  noteTitle:"ก่อนเริ่มประเมิน",
+  note1:"เครื่องมือนี้ใช้ <b>คัดกรองเบื้องต้น</b> สำหรับเด็กอายุ 6 ปี ถึง 12 ปี 11 เดือน",
+  note2:"ผลที่ได้ <b>ไม่ใช่การวินิจฉัยโรค</b> และไม่ใช้แทนการตรวจโดยบุคลากรทางการแพทย์",
+  note3:"ควรใช้น้ำหนักและส่วนสูงที่วัดจริง ชั่งตอนสวมเสื้อผ้าบาง ไม่สวมรองเท้า",
+  note4:"ไม่ควรสรุปภาวะสุขภาพจากการวัดเพียงครั้งเดียว ควรติดตามต่อเนื่อง",
+  formTitle:"กรอกข้อมูลเด็ก",fSex:"เพศ (ตามกลุ่มอ้างอิง WHO)",boy:"ชาย",girl:"หญิง",
+  fDob:"วันเดือนปีเกิด",fVisit:"วันที่ประเมิน",fWeight:"น้ำหนัก",uKg:"(กิโลกรัม)",fHeight:"ส่วนสูง",uCm:"(เซนติเมตร)",
+  hint:"วัดส่วนสูงโดยไม่สวมรองเท้า และชั่งน้ำหนักขณะสวมเสื้อผ้าบาง",submit:"ประเมินผล",errHead:"ยังประเมินไม่ได้",
+  resTitle:"สรุปผลประเมิน",sAge:"อายุ",sZ:"Z-score",sPct:"เปอร์เซ็นไทล์",
+  chartTitle:"กราฟ BMI-for-age",zoomNear:"ช่วง 5–13 ปี",zoomFull:"ช่วงเต็ม 5–19 ปี",median:"เส้นกลาง (Median)",childDot:"ผลของเด็ก",
+  chartCaution:"กราฟนี้ช่วยดูตำแหน่งและแนวโน้มการเจริญเติบโต ไม่ใช้แทนการวินิจฉัยทางการแพทย์",
+  advTitle:"คำแนะนำและข้อควรทราบ",advFood:"คำแนะนำด้านการรับประทานอาหาร",advMove:"คำแนะนำด้านการออกกำลังกาย",advMore:"คำแนะนำเพิ่มเติม",
+  advCaution:"หากผลอยู่นอกเกณฑ์ น้ำหนักเปลี่ยนแปลงเร็ว หรือมีข้อกังวล ควรปรึกษาแพทย์ พยาบาล หรือนักโภชนาการ",
+  refTitle:"แหล่งอ้างอิง",ref2:"พัฒนาต่อยอดจากโปรแกรม Nutritional Status Calculator for Thai Children and Adolescents (NutStatCal) Version 2.0",
+  disclaimer:"เว็บไซต์นี้จัดทำขึ้นเพื่อการคัดกรองและให้ความรู้เบื้องต้น ยังไม่ได้รับการรับรองจากองค์การอนามัยโลก (WHO) และไม่ใช้แทนการวินิจฉัยหรือการรักษาโดยบุคลากรทางการแพทย์",
+  contact:"ข้อเสนอแนะหรือพบข้อผิดพลาด สามารถแจ้งผู้พัฒนาเพื่อปรับปรุงเวอร์ชันถัดไปได้",
+  printResult:"พิมพ์ / บันทึกเป็น PDF",newAssessment:"ประเมินเด็กคนใหม่",
+  eDob:"กรุณาเลือกวันเดือนปีเกิด",eVisit:"กรุณาเลือกวันที่ประเมิน",eOrder:"วันที่ประเมินต้องไม่อยู่ก่อนวันเกิด กรุณาตรวจสอบทั้งสองวันอีกครั้ง",
+  eFuture:"วันที่ประเมินอยู่ในอนาคต กรุณาเลือกวันที่ไม่เกินวันนี้",
+  eAge:"เครื่องมือนี้รองรับอายุ 6 ปี ถึง 12 ปี 11 เดือน (อายุที่คำนวณได้คือ {a})",
+  eWeight:"กรุณากรอกน้ำหนักระหว่าง 5–200 กิโลกรัม",eHeight:"กรุณากรอกส่วนสูงระหว่าง 70–220 เซนติเมตร",
+  yr:"ปี",mo:"เดือน",zBand:"BMI-for-age Z-score {z} SD",
+  medAlert:"ควรได้รับการประเมินจากบุคลากรทางการแพทย์",medAlertFast:"ควรได้รับการประเมินจากบุคลากรทางการแพทย์โดยเร็ว",
+  axisAge:"อายุ (ปี)",axisBmi:"BMI (kg/m²)",chartDesc:"กราฟเส้นอ้างอิง BMI ตามอายุขององค์การอนามัยโลก พร้อมจุดแสดงผลของเด็ก"},
+ en:{title:"Grow Check",tagline:"Check growth, know nutrition",subtitle:"BMI-for-age using the WHO 2007 growth reference",
+  noteTitle:"Before you start",
+  note1:"This tool is a <b>first-line screening</b> for children aged 6 years to 12 years 11 months.",
+  note2:"The result is <b>not a diagnosis</b> and does not replace assessment by a health professional.",
+  note3:"Use actual measurements: weigh in light clothing, measure height without shoes.",
+  note4:"Do not judge a child's health from a single measurement. Follow up over time.",
+  formTitle:"Child's details",fSex:"Sex (WHO reference group)",boy:"Boy",girl:"Girl",
+  fDob:"Date of birth",fVisit:"Date of assessment",fWeight:"Weight",uKg:"(kg)",fHeight:"Height",uCm:"(cm)",
+  hint:"Measure height without shoes and weigh in light clothing.",submit:"Calculate",errHead:"Can't calculate yet",
+  resTitle:"Result",sAge:"Age",sZ:"Z-score",sPct:"Percentile",
+  chartTitle:"BMI-for-age chart",zoomNear:"Ages 5–13",zoomFull:"Full range 5–19",median:"Median",childDot:"This child",
+  chartCaution:"The chart shows position and growth trend. It does not replace a medical diagnosis.",
+  advTitle:"Guidance and things to know",advFood:"Eating guidance",advMove:"Physical activity guidance",advMore:"Further guidance",
+  advCaution:"If the result is outside the normal range, weight changes quickly, or you have concerns, consult a doctor, nurse or dietitian.",
+  refTitle:"References",ref2:"Developed further from the Nutritional Status Calculator for Thai Children and Adolescents (NutStatCal) Version 2.0",
+  disclaimer:"This site is for screening and education. It is not endorsed by the World Health Organization and does not replace diagnosis or treatment by a health professional.",
+  contact:"Send feedback or report an error to the developer so it can be fixed in the next version.",
+  printResult:"Print / Save as PDF",newAssessment:"Assess another child",
+  eDob:"Please choose the date of birth.",eVisit:"Please choose the date of assessment.",eOrder:"The assessment date cannot be before the date of birth. Please check both dates.",
+  eFuture:"The assessment date is in the future. Please choose a date no later than today.",
+  eAge:"This tool covers ages 6 years to 12 years 11 months (calculated age: {a}).",
+  eWeight:"Enter a weight between 5 and 200 kg.",eHeight:"Enter a height between 70 and 220 cm.",
+  yr:"y",mo:"m",zBand:"BMI-for-age Z-score {z} SD",
+  medAlert:"Assessment by a health professional is recommended.",medAlertFast:"Assessment by a health professional is recommended soon.",
+  axisAge:"Age (years)",axisBmi:"BMI (kg/m²)",chartDesc:"WHO BMI-for-age reference curves with this child's result marked."}
+};
+
+/* ---------- classification ---------- */
+const BANDS = [
+ {max:-3,            key:"n3",label:{th:"ผอมมาก",en:"Severe thinness"},  sub:{th:"ต่ำกว่า −3 SD",en:"below −3 SD"},         color:"--thin2",face:"sad",  alert:"fast"},
+ {max:-2,            key:"n2",label:{th:"ผอม",en:"Thinness"},            sub:{th:"−3 SD ถึงต่ำกว่า −2 SD",en:"−3 SD to below −2 SD"}, color:"--thin", face:"meh",  alert:null},
+ {max:-1,            key:"n1",label:{th:"อยู่ในเกณฑ์",en:"Normal"},       sub:{th:"−2 SD ถึงต่ำกว่า −1 SD · เฝ้าระวัง BMI ค่อนข้างต่ำ",en:"−2 SD to below −1 SD · watch for a low-ish BMI"}, color:"--good",face:"smile",alert:null},
+ {max:1,             key:"m0",label:{th:"สมส่วน",en:"Normal"},           sub:{th:"−1 SD ถึง +1 SD · อยู่ในเกณฑ์",en:"−1 SD to +1 SD · within the normal range"}, color:"--good",face:"happy",alert:null},
+ {max:2,             key:"p1",label:{th:"น้ำหนักเกิน",en:"Overweight"},   sub:{th:"มากกว่า +1 SD ถึง +2 SD · กลุ่มเฝ้าระวัง",en:"above +1 SD to +2 SD · watch group"}, color:"--watch",face:"meh", alert:null},
+ {max:3,             key:"p2",label:{th:"อ้วน",en:"Obesity"},            sub:{th:"มากกว่า +2 SD ถึง +3 SD",en:"above +2 SD to +3 SD"}, color:"--over",face:"meh",  alert:"normal"},
+ {max:Infinity,      key:"p3",label:{th:"อ้วน (ระดับรุนแรง)",en:"Obesity (severe)"}, sub:{th:"มากกว่า +3 SD",en:"above +3 SD"}, color:"--obese",face:"sad", alert:"normal"}
+];
+const B={}; BANDS.forEach(b=>B[b.key]=b);
+function classify(z){ if(z<-3)return B.n3; if(z<-2)return B.n2; if(z<-1)return B.n1; if(z<=1)return B.m0; if(z<=2)return B.p1; if(z<=3)return B.p2; return B.p3; }
+
+/* ---------- advice ---------- */
+const ADV = {
+ n3:{th:{food:["พาเด็กพบแพทย์หรือนักโภชนาการเพื่อประเมินภาวะโภชนาการและค้นหาสาเหตุ","จัดอาหารให้ครบ 3 มื้อ โดยเลือกอาหารที่มีคุณค่าทางโภชนาการสูง","เลือกอาหารที่มีโปรตีน เช่น ไข่ ปลา เนื้อสัตว์ และถั่ว","เพิ่มอาหารที่ให้พลังงานตามความเหมาะสม เช่น ข้าว นม และอาหารที่มีไขมันดี","จัดอาหารว่างที่มีประโยชน์ระหว่างมื้อ เช่น กล้วยและนมจืด","เพิ่มปริมาณอาหารอย่างค่อยเป็นค่อยไปตามคำแนะนำของบุคลากรทางการแพทย์","หลีกเลี่ยงการบังคับให้เด็กรับประทานอาหารมากเกินไปในครั้งเดียว","สังเกตอาการเบื่ออาหาร อ่อนเพลีย ท้องเสีย หรือเจ็บป่วยบ่อย"],
+  move:["เน้นกิจกรรมเบา ๆ เช่น เดินเล่นและยืดเหยียดกล้ามเนื้อ","ทำกิจกรรมตามกำลังและสภาพร่างกายของเด็ก","หลีกเลี่ยงกิจกรรมที่ใช้แรงมากหรือทำให้เหนื่อยล้า","ควรได้รับการประเมินสุขภาพก่อนเพิ่มความหนักของการออกกำลังกาย","ให้เด็กพักผ่อนอย่างเพียงพอ"],
+  more:["ควรได้รับการตรวจประเมินจากแพทย์โดยเร็ว เพื่อค้นหาสาเหตุของภาวะผอมรุนแรง","ติดตามน้ำหนักและส่วนสูงอย่างใกล้ชิดตามแผนการรักษา","สังเกตอาการผิดปกติ เช่น อ่อนเพลียมาก รับประทานอาหารไม่ได้ หรือน้ำหนักลดลงต่อเนื่อง","ผู้ปกครองควรมีส่วนร่วมในการดูแลและส่งเสริมพฤติกรรมสุขภาพของเด็ก"]},
+  en:{food:["Take the child to a doctor or dietitian to assess nutrition and find the cause.","Provide three meals a day, choosing nutrient-dense foods.","Include protein foods such as eggs, fish, meat and beans.","Add suitable energy-rich foods such as rice, milk and healthy fats.","Offer healthy snacks between meals, such as bananas and plain milk.","Increase portions gradually, following the health team's advice.","Avoid forcing the child to eat a large amount at one sitting.","Watch for poor appetite, fatigue, diarrhoea or frequent illness."],
+  move:["Keep to light activity such as walking and stretching.","Match activity to the child's strength and condition.","Avoid strenuous or exhausting activity.","Have the child assessed before increasing exercise intensity.","Make sure the child rests enough."],
+  more:["Seek a medical assessment soon to find the cause of severe thinness.","Track weight and height closely as part of the care plan.","Watch for warning signs such as extreme fatigue, inability to eat, or continued weight loss.","Parents should take an active part in the child's care and health habits."]}},
+ n2:{th:{food:["รับประทานอาหารให้ครบ 3 มื้อและตรงเวลา","เพิ่มอาหารที่มีโปรตีน เช่น ไข่ ปลา เนื้อไก่ และถั่ว","เพิ่มอาหารที่ให้พลังงานและมีคุณค่าทางโภชนาการ เช่น ข้าว ไข่ นม และอะโวคาโด","เพิ่มอาหารว่างระหว่างมื้อ เช่น กล้วย นมจืด และโยเกิร์ต","รับประทานอาหารให้ครบ 5 หมู่และหลากหลาย","เพิ่มปริมาณอาหารอย่างค่อยเป็นค่อยไปตามความต้องการของเด็ก","ส่งเสริมให้เด็กรับประทานอาหารร่วมกับครอบครัว","หลีกเลี่ยงการรับประทานขนมหวานและน้ำหวานเพื่อเพิ่มน้ำหนัก"],
+  move:["วิ่งเล่นหรือปั่นจักรยานตามความสามารถ","ว่ายน้ำหรือเล่นกีฬาที่เด็กชื่นชอบ","ทำกิจกรรมที่ช่วยเสริมสร้างกล้ามเนื้อและกระดูก","หลีกเลี่ยงการออกกำลังกายหนักเกินไปจนเกิดความเหนื่อยล้า","พักผ่อนให้เพียงพอและรับประทานอาหารให้เหมาะสมกับพลังงานที่ใช้"],
+  more:["ควรประเมินสาเหตุที่ทำให้เด็กมีภาวะผอม เช่น รับประทานอาหารไม่เพียงพอหรือเจ็บป่วยเรื้อรัง","ติดตามน้ำหนักและส่วนสูงอย่างสม่ำเสมอ","ส่งเสริมให้เด็กได้รับอาหารที่มีพลังงานและสารอาหารเพียงพอ","หากน้ำหนักไม่เพิ่มขึ้นหรือมีการเจริญเติบโตผิดปกติ ควรพบแพทย์หรือนักโภชนาการ"]},
+  en:{food:["Eat three meals a day at regular times.","Add protein foods such as eggs, fish, chicken and beans.","Add energy-rich, nutritious foods such as rice, eggs, milk and avocado.","Add snacks between meals, such as bananas, plain milk and yoghurt.","Eat a varied diet covering all five food groups.","Increase portions gradually, following the child's appetite.","Encourage the child to eat together with the family.","Avoid using sweets and sugary drinks to gain weight."],
+  move:["Run and play or cycle, within the child's ability.","Swim or play a sport the child enjoys.","Include activity that builds muscle and bone.","Avoid exercising so hard that the child becomes exhausted.","Rest enough and eat in line with the energy used."],
+  more:["Look for the cause of thinness, such as not eating enough or chronic illness.","Track weight and height regularly.","Make sure the child gets enough energy and nutrients.","If weight does not increase or growth is abnormal, see a doctor or dietitian."]}},
+ n1:{th:{food:["รับประทานอาหารให้ครบ 3 มื้อและตรงเวลา ไม่งดอาหารเช้า","เพิ่มอาหารที่มีโปรตีน เช่น ไข่ ปลา เนื้อไก่ และเต้าหู้","รับประทานอาหารให้เพียงพอต่อความต้องการของร่างกาย","ดื่มนมจืดตามความเหมาะสมกับวัย","เพิ่มอาหารว่างที่มีประโยชน์ เช่น กล้วย นมจืด และโยเกิร์ต","รับประทานผักและผลไม้หลากหลายชนิด","หลีกเลี่ยงการรับประทานขนมหวานและขนมกรุบกรอบแทนอาหารมื้อหลัก","ฝึกให้เด็กเลือกรับประทานอาหารที่มีคุณค่าทางโภชนาการ"],
+  move:["วิ่งเล่นหรือปั่นจักรยาน","ว่ายน้ำหรือเล่นกีฬาที่เด็กชื่นชอบ","ทำกิจกรรมที่ช่วยเสริมสร้างกล้ามเนื้อและกระดูก","เล่นกลางแจ้งร่วมกับเพื่อนและครอบครัว","มีกิจกรรมทางกายอย่างน้อย 60 นาทีต่อวันตามความสามารถ"],
+  more:["สังเกตพฤติกรรมการรับประทานอาหารของเด็ก","ติดตามน้ำหนักและส่วนสูงอย่างสม่ำเสมอ","ส่งเสริมให้เด็กนอนหลับพักผ่อนอย่างเพียงพอ","หากน้ำหนักลดลงต่อเนื่องหรือมีอาการเบื่ออาหาร ควรปรึกษาบุคลากรทางการแพทย์"]},
+  en:{food:["Eat three meals a day at regular times; do not skip breakfast.","Add protein foods such as eggs, fish, chicken and tofu.","Eat enough to meet the body's needs.","Drink plain milk in an amount suitable for the child's age.","Add healthy snacks such as bananas, plain milk and yoghurt.","Eat a variety of vegetables and fruit.","Do not let sweets and crisps replace main meals.","Help the child learn to choose nutritious food."],
+  move:["Run and play or cycle.","Swim or play a sport the child enjoys.","Include activity that builds muscle and bone.","Play outdoors with friends and family.","Aim for at least 60 minutes of physical activity a day, within the child's ability."],
+  more:["Keep an eye on the child's eating habits.","Track weight and height regularly.","Make sure the child gets enough sleep.","If weight keeps falling or appetite is poor, consult a health professional."]}},
+ m0:{th:{food:["รับประทานอาหารให้ครบ 5 หมู่และหลากหลายในแต่ละวัน","รับประทานอาหารครบ 3 มื้อ โดยเฉพาะอาหารเช้า","รับประทานข้าวและแป้งในปริมาณที่เหมาะสมกับวัย","เลือกอาหารที่มีโปรตีน เช่น ไข่ ปลา เนื้อไก่ และถั่ว","รับประทานผักและผลไม้เป็นประจำ","ดื่มนมจืดตามความเหมาะสมกับวัย","ดื่มน้ำสะอาดให้เพียงพอในแต่ละวัน","ลดอาหารหวาน มัน เค็ม และเครื่องดื่มที่มีน้ำตาลสูง"],
+  move:["เล่นกีฬาอย่างน้อย 60 นาทีต่อวัน","วิ่งเล่น ปั่นจักรยาน ว่ายน้ำ หรือกระโดดเชือก","เล่นกีฬาที่ชื่นชอบ เช่น ฟุตบอล แบดมินตัน และบาสเกตบอล","ทำกิจกรรมที่ช่วยเสริมสร้างกล้ามเนื้อและกระดูก เช่น วิ่ง กระโดด และปีนป่าย","ชวนครอบครัวทำกิจกรรมกลางแจ้งร่วมกัน","ลดพฤติกรรมการนั่งเล่นโทรศัพท์มือถือเป็นเวลานาน"],
+  more:["รักษาพฤติกรรมการรับประทานอาหารที่ดีอย่างต่อเนื่อง","ส่งเสริมให้เด็กออกกำลังกายเป็นประจำ","นอนหลับพักผ่อนวันละ 9–12 ชั่วโมง","ติดตามน้ำหนักและส่วนสูงตามช่วงวัย"]},
+  en:{food:["Eat a varied diet covering all five food groups every day.","Eat three meals a day, breakfast in particular.","Eat rice and starches in an amount suitable for the child's age.","Choose protein foods such as eggs, fish, chicken and beans.","Eat vegetables and fruit regularly.","Drink plain milk in an amount suitable for the child's age.","Drink enough clean water each day.","Cut down on sweet, fatty and salty food and sugary drinks."],
+  move:["Be active for at least 60 minutes a day.","Run and play, cycle, swim or skip rope.","Play a favourite sport such as football, badminton or basketball.","Include activity that builds muscle and bone, such as running, jumping and climbing.","Do outdoor activities together as a family.","Cut down on long stretches of sitting with a phone."],
+  more:["Keep up the good eating habits.","Encourage regular exercise.","Sleep 9–12 hours a night.","Track weight and height as the child grows."]}},
+ p1:{th:{food:["รับประทานอาหารครบ 5 หมู่ในปริมาณที่เหมาะสมกับวัย","ลดอาหารทอด อาหารมัน และอาหารที่มีไขมันสูง","ลดการรับประทานขนมหวาน ลูกอม และขนมกรุบกรอบ","หลีกเลี่ยงน้ำหวาน น้ำอัดลม และชานมไข่มุก","เพิ่มผักในมื้ออาหาร และรับประทานผลไม้สดเป็นประจำ","เลือกโปรตีนที่มีประโยชน์ เช่น ไข่ ปลา เนื้อไก่ และถั่ว","ดื่มนมจืดและน้ำสะอาดแทนเครื่องดื่มรสหวาน","รับประทานอาหารเป็นเวลา ไม่รับประทานจุบจิบระหว่างวัน"],
+  move:["วิ่งเล่น ปั่นจักรยาน หรือว่ายน้ำ","เล่นกีฬา เช่น ฟุตบอล แบดมินตัน และบาสเกตบอล","กระโดดเชือกหรือเต้นแอโรบิก","ทำกิจกรรมกลางแจ้งร่วมกับเพื่อนและครอบครัว","มีกิจกรรมทางกายอย่างน้อย 60 นาทีต่อวัน","ลดพฤติกรรมการนั่งอยู่กับที่เป็นเวลานาน"],
+  more:["ส่งเสริมให้เด็กเลือกรับประทานอาหารที่มีประโยชน์","ฝึกให้เด็กสังเกตความอิ่มและไม่รับประทานเกินความต้องการ","ติดตามน้ำหนักและส่วนสูงทุก 1–3 เดือน","ส่งเสริมให้ผู้ปกครองเป็นแบบอย่างในการดูแลสุขภาพ"]},
+  en:{food:["Eat all five food groups in amounts suitable for the child's age.","Cut down on fried and fatty food.","Cut down on sweets, candy and crisps.","Avoid sugary drinks, soft drinks and bubble tea.","Add vegetables to every meal and eat fresh fruit regularly.","Choose healthy protein such as eggs, fish, chicken and beans.","Drink plain milk and water instead of sweet drinks.","Eat at set times and avoid grazing through the day."],
+  move:["Run and play, cycle or swim.","Play sports such as football, badminton or basketball.","Skip rope or do aerobics.","Do outdoor activities with friends and family.","Be active for at least 60 minutes a day.","Cut down on long periods of sitting still."],
+  more:["Encourage the child to choose healthy food.","Teach the child to notice fullness and stop when satisfied.","Track weight and height every 1–3 months.","Parents should set the example in looking after health."]}},
+ p2:{th:{food:["รับประทานอาหารให้ครบ 3 มื้อในปริมาณที่เหมาะสมกับวัย","ลดอาหารทอด อาหารมัน และอาหารฟาสต์ฟู้ด","หลีกเลี่ยงน้ำอัดลม ชานมไข่มุก และเครื่องดื่มที่มีน้ำตาลสูง","ลดขนมหวาน ขนมกรุบกรอบ และเบเกอรี่","เพิ่มผักในมื้ออาหาร และเลือกรับประทานผลไม้สด","เลือกเนื้อสัตว์ไม่ติดมัน เช่น ปลา เนื้อไก่ และเต้าหู้","เลือกอาหารที่ปรุงด้วยวิธีต้ม นึ่ง อบ แทนการทอด","ฝึกรับประทานอาหารเป็นเวลา และหลีกเลี่ยงการกินจุบจิบ"],
+  move:["เดินเร็วหรือวิ่งเหยาะ ๆ","ปั่นจักรยานหรือว่ายน้ำ","เล่นกีฬา เช่น ฟุตบอล แบดมินตัน และบาสเกตบอล","เต้นแอโรบิกหรือกระโดดเชือกตามความเหมาะสม","ทำกิจกรรมทางกายอย่างน้อย 60 นาทีต่อวัน","ลดเวลาการนั่งเล่นโทรศัพท์มือถือและเล่นเกม"],
+  more:["ส่งเสริมให้สมาชิกในครอบครัวปรับพฤติกรรมการรับประทานอาหารร่วมกัน","ไม่ควรใช้วิธีอดอาหารหรือควบคุมอาหารอย่างเข้มงวด","ติดตามน้ำหนักและส่วนสูงอย่างต่อเนื่อง","ควรได้รับการประเมินจากบุคลากรทางการแพทย์เพื่อวางแผนดูแลที่เหมาะสม"]},
+  en:{food:["Eat three meals a day in amounts suitable for the child's age.","Cut down on fried, fatty and fast food.","Avoid soft drinks, bubble tea and other high-sugar drinks.","Cut down on sweets, crisps and bakery items.","Add vegetables to meals and choose fresh fruit.","Choose lean protein such as fish, chicken and tofu.","Choose boiled, steamed or baked dishes instead of fried.","Eat at set times and avoid constant snacking."],
+  move:["Walk briskly or jog.","Cycle or swim.","Play sports such as football, badminton or basketball.","Do aerobics or skip rope as suits the child.","Be active for at least 60 minutes a day.","Cut down on phone and gaming time."],
+  more:["Have the whole family change eating habits together.","Do not use fasting or strict dieting.","Track weight and height continuously.","A health professional should assess the child to plan suitable care."]}},
+ p3:{th:{food:["รับประทานอาหารให้ครบ 3 มื้อ ไม่อดอาหารหรืองดมื้ออาหารเพื่อลดน้ำหนัก","ลดอาหารทอด อาหารมัน และอาหารที่มีไขมันสูง เช่น ไก่ทอด เฟรนช์ฟรายส์ และหมูกรอบ","หลีกเลี่ยงเครื่องดื่มที่มีน้ำตาลสูง เช่น น้ำอัดลม ชานมไข่มุก และน้ำหวาน","ลดขนมหวาน เบเกอรี่ ลูกอม และไอศกรีม","เพิ่มผักในทุกมื้ออาหาร และเลือกรับประทานผลไม้สดแทนน้ำผลไม้","เลือกโปรตีนที่มีไขมันต่ำ เช่น ปลา ไข่ เนื้อไก่ไม่ติดหนัง และเต้าหู้","รับประทานอาหารในปริมาณที่เหมาะสมกับวัย ไม่รับประทานจนอิ่มแน่นเกินไป","ดื่มน้ำสะอาดแทนเครื่องดื่มรสหวาน"],
+  move:["เริ่มต้นด้วยการเดินหรือเดินเร็วตามความสามารถ","ปั่นจักรยานหรือว่ายน้ำ ซึ่งช่วยลดแรงกระแทกต่อข้อเข่า","เต้นประกอบเพลงหรือเล่นเกมที่ส่งเสริมการเคลื่อนไหวร่างกาย","ชวนเด็กทำกิจกรรมกลางแจ้งร่วมกับครอบครัว","ค่อย ๆ เพิ่มระยะเวลาและความหนักของกิจกรรมตามความสามารถ","ส่งเสริมให้มีกิจกรรมทางกายรวมอย่างน้อย 60 นาทีต่อวัน หากสภาพร่างกายเอื้ออำนวย"],
+  more:["ควรพาเด็กพบแพทย์เพื่อประเมินภาวะอ้วนและความเสี่ยงต่อโรคแทรกซ้อน","ผู้ปกครองควรมีส่วนร่วมในการปรับพฤติกรรมการรับประทานอาหารของเด็ก","ติดตามน้ำหนักและส่วนสูงอย่างสม่ำเสมอ","หลีกเลี่ยงการตำหนิหรือล้อเลียนรูปร่างของเด็ก"]},
+  en:{food:["Eat three meals a day; do not fast or skip meals to lose weight.","Cut down on fried and fatty food such as fried chicken, chips and crispy pork.","Avoid high-sugar drinks such as soft drinks, bubble tea and sweet drinks.","Cut down on sweets, bakery items, candy and ice cream.","Add vegetables to every meal and choose fresh fruit instead of juice.","Choose low-fat protein such as fish, eggs, skinless chicken and tofu.","Eat portions suited to the child's age and stop before feeling stuffed.","Drink clean water instead of sweet drinks."],
+  move:["Start with walking or brisk walking, within the child's ability.","Cycle or swim, which are easier on the knees.","Dance to music or play games that get the body moving.","Do outdoor activities together as a family.","Build up the length and intensity of activity gradually.","Work towards at least 60 minutes of activity a day if the child is able."],
+  more:["Take the child to a doctor to assess obesity and the risk of complications.","Parents should take part in changing the child's eating habits.","Track weight and height regularly.","Never criticise or tease the child about their body."]}}
+};
+</script>
+
+<script>
+/* ---------- helpers ---------- */
+let lang = "th", zoom = "near", last = null;
+const $ = id => document.getElementById(id);
+const t = k => (T[lang][k] !== undefined ? T[lang][k] : k);
+
+function lmsAt(sex, months){
+  const i = months - LMS_START;
+  const a = LMS[sex];
+  if(i < 0 || i >= a.length) return null;
+  return {L:a[i][0], M:a[i][1], S:a[i][2]};
+}
+function zOf(bmi, p){ return p.L === 0 ? Math.log(bmi/p.M)/p.S : (Math.pow(bmi/p.M, p.L) - 1) / (p.L * p.S); }
+function bmiAtZ(p, z){ return p.L === 0 ? p.M*Math.exp(p.S*z) : p.M*Math.pow(1 + p.L*p.S*z, 1/p.L); }
+function erf(x){
+  const s = x < 0 ? -1 : 1; x = Math.abs(x);
+  const a1=.254829592,a2=-.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=.3275911;
+  const tt = 1/(1+p*x);
+  return s*(1 - ((((a5*tt+a4)*tt+a3)*tt+a2)*tt+a1)*tt*Math.exp(-x*x));
+}
+const pctOf = z => 50*(1+erf(z/Math.SQRT2));
+function monthsBetween(b, v){
+  let m = (v.getFullYear()-b.getFullYear())*12 + (v.getMonth()-b.getMonth());
+  if(v.getDate() < b.getDate()) m--;
+  return m;
+}
+function fmtAge(m){
+  const y = Math.floor(m/12), r = m%12;
+  return lang==="th" ? `${y} ${t("yr")} ${r} ${t("mo")}` : `${y}${t("yr")} ${r}${t("mo")}`;
+}
+function parseDate(v){ if(!v) return null; const [y,m,d] = v.split("-").map(Number); const dt = new Date(y, m-1, d); return isNaN(dt) ? null : dt; }
+
+/* ---------- language ---------- */
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = l;
+  $("btn-th").setAttribute("aria-pressed", l==="th");
+  $("btn-en").setAttribute("aria-pressed", l==="en");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  $("zoomA").textContent = t("zoomNear"); $("zoomB").textContent = t("zoomFull");
+  if(last) render(last); else { $("errbox").classList.remove("show"); }
+}
+
+/* ---------- faces ---------- */
+function faceSVG(mood, col){
+  const mouth = mood==="happy" ? "M32 62q18 16 36 0" : mood==="smile" ? "M34 64q16 9 32 0" : mood==="meh" ? "M34 66h32" : "M34 70q16-12 32 0";
+  return `<circle cx="50" cy="50" r="40" fill="${col}" opacity=".18"/>
+    <circle cx="50" cy="50" r="32" fill="${col}" opacity=".9"/>
+    <circle cx="39" cy="43" r="4.6" fill="#fff"/><circle cx="61" cy="43" r="4.6" fill="#fff"/>
+    <path d="${mouth}" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+}
+
+/* ---------- validation + calculate ---------- */
+function validate(){
+  const errs = [];
+  const sex = document.querySelector('input[name="sex"]:checked').value;
+  const dob = parseDate($("dob").value), visit = parseDate($("visit").value);
+  const w = parseFloat($("weight").value), h = parseFloat($("height").value);
+  if(!dob) errs.push(t("eDob"));
+  if(!visit) errs.push(t("eVisit"));
+  if(dob && visit && visit < dob) errs.push(t("eOrder"));
+  const today = new Date(); today.setHours(23,59,59,999);
+  if(visit && visit > today) errs.push(t("eFuture"));
+  if(!(w >= 5 && w <= 200)) errs.push(t("eWeight"));
+  if(!(h >= 70 && h <= 220)) errs.push(t("eHeight"));
+  let months = null;
+  if(dob && visit && visit >= dob){
+    months = monthsBetween(dob, visit);
+    if(months < 72 || months > 155) errs.push(t("eAge").replace("{a}", fmtAge(Math.max(0, months))));
+  }
+  if(errs.length) return {errs};
+  const bmi = w / Math.pow(h/100, 2);
+  const p = lmsAt(sex, months);
+  if(!p) return {errs:[t("eAge").replace("{a}", fmtAge(months))]};
+  const z = zOf(bmi, p);
+  return {sex, months, bmi, z, band: classify(z)};
+}
+
+function showErrors(errs){
+  $("errlist").innerHTML = errs.map(e => `<li>${e}</li>`).join("");
+  $("errbox").classList.add("show");
+  ["result","chartCard","adviceCard"].forEach(id => $(id).classList.remove("show"));
+}
+
+function render(r){
+  last = r;
+  $("errbox").classList.remove("show");
+  const b = r.band, col = getComputedStyle(document.documentElement).getPropertyValue(b.color).trim();
+
+  $("face").innerHTML = faceSVG(b.face, col);
+  $("vlabel").textContent = b.label[lang];
+  $("vsub").textContent = b.sub[lang];
+  const v = $("verdict");
+  v.style.borderColor = col;
+  v.style.background = `color-mix(in srgb, ${col} 12%, #fff)`;
+  $("vlabel").style.color = col;
+
+  $("sAge").textContent = fmtAge(r.months);
+  $("sBmi").textContent = r.bmi.toFixed(1);
+  $("sZ").textContent = (r.z >= 0 ? "+" : "") + r.z.toFixed(2);
+  const pc = pctOf(r.z);
+  $("sPct").textContent = pc < 0.1 ? "<0.1" : pc > 99.9 ? ">99.9" : pc.toFixed(1);
+
+  const pos = Math.min(100, Math.max(0, (r.z + 4) / 8 * 100));
+  const me = $("scaleMe");
+  me.style.left = pos + "%";
+  me.textContent = (r.z >= 0 ? "+" : "") + r.z.toFixed(1) + " SD";
+  me.style.borderColor = col; me.style.color = col;
+
+  const a = ADV[b.key][lang];
+  $("advFood").innerHTML = a.food.map(x => `<li>${x}</li>`).join("");
+  $("advMove").innerHTML = a.move.map(x => `<li>${x}</li>`).join("");
+  $("advMore").innerHTML = a.more.map(x => `<li>${x}</li>`).join("");
+  const al = $("advAlert");
+  if(b.alert){
+    al.style.display = "flex";
+    al.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M12 3l9 16H3z" fill="#e5a5a2"/><path d="M12 9v5M12 16.5v.2" stroke="#a32b26" stroke-width="2.2" stroke-linecap="round"/></svg><span>${b.alert==="fast" ? t("medAlertFast") : t("medAlert")}</span>`;
+  } else al.style.display = "none";
+
+  drawChart(r);
+  ["result","chartCard","adviceCard"].forEach(id => $(id).classList.add("show"));
+}
+
+/* ---------- chart ---------- */
+function setZoom(z){
+  zoom = z;
+  $("zoomA").setAttribute("aria-pressed", z==="near");
+  $("zoomB").setAttribute("aria-pressed", z==="full");
+  if(last) drawChart(last);
+}
+function drawChart(r){
+  const W = 700, H = 470, ML = 56, MR = 16, MT = 14, MB = 48;
+  const x0 = zoom==="near" ? 61 : 61, x1 = zoom==="near" ? 156 : 228;
+  const pw = W - ML - MR, ph = H - MT - MB;
+  const sex = r ? r.sex : "boy";
+  const arr = LMS[sex];
+  const zs = [[-3,"#111111",2],[-2,"#d2322c",2],[-1,"#ef8b2b",2],[0,"#1f9d55",2.4],[1,"#ef8b2b",2],[2,"#d2322c",2],[3,"#111111",2]];
+
+  let lo = Infinity, hi = -Infinity;
+  for(let m = x0; m <= x1; m++){
+    const p = lmsAt(sex, m);
+    lo = Math.min(lo, bmiAtZ(p, -3));
+    hi = Math.max(hi, bmiAtZ(p, 3));
+  }
+  if(r){ lo = Math.min(lo, r.bmi); hi = Math.max(hi, r.bmi); }
+  const yMin = Math.floor(lo) - 1, yMax = Math.ceil(hi) + 1;
+  const X = m => ML + (m - x0) / (x1 - x0) * pw;
+  const Y = b => MT + (yMax - b) / (yMax - yMin) * ph;
+
+  let s = "";
+  s += `<rect x="${ML}" y="${MT}" width="${pw}" height="${ph}" fill="#ffffff" stroke="#cfe6f7"/>`;
+  for(let b = Math.ceil(yMin/2)*2; b <= yMax; b += 2){
+    s += `<line x1="${ML}" y1="${Y(b).toFixed(1)}" x2="${ML+pw}" y2="${Y(b).toFixed(1)}" stroke="#e8f2fa" stroke-width="1"/>`;
+    s += `<text x="${ML-8}" y="${(Y(b)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="#5e819d" font-family="IBM Plex Sans Thai,sans-serif">${b}</text>`;
+  }
+  for(let yv = 5; yv <= 19; yv++){
+    const m = yv*12;
+    if(m < x0 || m > x1) continue;
+    s += `<line x1="${X(m).toFixed(1)}" y1="${MT}" x2="${X(m).toFixed(1)}" y2="${MT+ph}" stroke="#dfeefa" stroke-width="1"/>`;
+    s += `<text x="${X(m).toFixed(1)}" y="${MT+ph+20}" text-anchor="middle" font-size="12" fill="#5e819d" font-family="IBM Plex Sans Thai,sans-serif">${yv}</text>`;
+  }
+  for(const [z, col, sw] of zs){
+    let d = "";
+    for(let m = x0; m <= x1; m++){
+      const p = lmsAt(sex, m);
+      d += (m===x0 ? "M" : "L") + X(m).toFixed(1) + " " + Y(bmiAtZ(p, z)).toFixed(1);
+    }
+    s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    const p1 = lmsAt(sex, x1);
+    s += `<text x="${ML+pw-4}" y="${(Y(bmiAtZ(p1, z))-6).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600" fill="${col}" font-family="IBM Plex Sans Thai,sans-serif">${z>0?"+"+z:z}</text>`;
+  }
+  s += `<text x="${ML+pw/2}" y="${H-10}" text-anchor="middle" font-size="12.5" fill="#153c5c" font-family="IBM Plex Sans Thai,sans-serif">${t("axisAge")}</text>`;
+  s += `<text transform="translate(14 ${MT+ph/2}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="#153c5c" font-family="IBM Plex Sans Thai,sans-serif">${t("axisBmi")}</text>`;
+  if(r && r.months >= x0 && r.months <= x1){
+    const cx = X(r.months), cy = Y(r.bmi);
+    s += `<line x1="${ML}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#1b8ce3" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    s += `<line x1="${cx.toFixed(1)}" y1="${MT+ph}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#1b8ce3" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="8" fill="#1b8ce3" stroke="#fff" stroke-width="3"/>`;
+    const lx = cx > ML + pw - 120 ? cx - 14 : cx + 14, anc = cx > ML + pw - 120 ? "end" : "start";
+    s += `<text x="${lx.toFixed(1)}" y="${(cy-14).toFixed(1)}" text-anchor="${anc}" font-size="13" font-weight="600" fill="#0d5f9e" font-family="IBM Plex Sans Thai,sans-serif">BMI ${r.bmi.toFixed(1)}</text>`;
+  }
+  $("chart").innerHTML = `<desc id="chartDesc">${t("chartDesc")}</desc>` + s;
+}
+
+/* ---------- result actions ---------- */
+$("printResult").addEventListener("click", () => window.print());
+$("newAssessment").addEventListener("click", () => {
+  $("form").reset();
+  $("errbox").classList.remove("show");
+  ["result","chartCard","adviceCard"].forEach(id => $(id).classList.remove("show"));
+  last = null;
+  const now = new Date();
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  $("visit").value = iso(now);
+  $("visit").max = iso(now);
+  $("dob").max = iso(now);
+  $("dob").focus();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* ---------- init ---------- */
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const r = validate();
+  if(r.errs) showErrors(r.errs); else { render(r); $("result").scrollIntoView({behavior:"smooth", block:"start"}); }
+});
+document.querySelectorAll('input[name="sex"]').forEach(el => el.addEventListener("change", () => { if(last){ const r = validate(); if(!r.errs) render(r); } }));
+(function init(){
+  const now = new Date();
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  $("visit").value = iso(now);
+  $("visit").max = iso(now);
+  $("dob").max = iso(now);
+  drawChart(null);
+})();
+</script>
+</body>
+</html>
